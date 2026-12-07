@@ -2623,7 +2623,12 @@ static BinOpr expr_binop_luar(LexState *ls, ExpDesc *v, uint32_t limit)
       parse_infix_rhs(ls, v, 2, otk);
       continue;
     }
-    if (otk == TK_oper) {
+    if (otk == '@') {
+      lj_lex_next(ls);
+      if (ls->tok != TK_name) {
+	err_token(ls, ls->tok);
+	continue;
+      }
       GCstr *s = strV(&ls->tokval);
       const char *sd = strdata(s);
       lj_assertX(s->len > LUAR_OPHDR_LEN, "unexpected symbol length");
@@ -3352,7 +3357,6 @@ static void parse_if(LexState *ls, BCLine line)
 
 static void parse_attr(LexState *ls, BCLine line)
 {
-  lj_lex_next(ls); /* Skip '@' */
   lex_check(ls, '[');
   GCstr *s = lex_str(ls);
   lua_State *L = ls->L;
@@ -3375,7 +3379,7 @@ static int parse_stmt(LexState *ls)
   lj_assertLS(ls->mkind == MK_none, "leaked lexer state variable");
   luar_opt_mangle_defapply(ls);
   switch (ls->tok) {
-  case '@':
+  case '[':
     parse_attr(ls, line);
     break;
   case TK_if:
