@@ -2614,7 +2614,12 @@ static BinOpr expr_binop_luar(LexState *ls, ExpDesc *v, uint32_t limit)
   else expr_unop(ls, v);
   for (;;) {
     LexToken otk = ls->tok;
-    if (otk == TK_name && limit < 2) {
+    if (otk == '@' && limit < 2) {
+      lj_lex_next(ls);
+      if (ls->tok != TK_name) {
+	err_token(ls, ls->tok);
+	continue;
+      }
       /* Now it's an operator. */
       luar_mangle_str(ls, LUAR_VAROPHDR, LUAR_VAROPHDR_LEN);
       ExpDesc func;
@@ -2623,12 +2628,7 @@ static BinOpr expr_binop_luar(LexState *ls, ExpDesc *v, uint32_t limit)
       parse_infix_rhs(ls, v, 2, otk);
       continue;
     }
-    if (otk == '@') {
-      lj_lex_next(ls);
-      if (ls->tok != TK_name) {
-	err_token(ls, ls->tok);
-	continue;
-      }
+    if (otk == TK_oper) {
       GCstr *s = strV(&ls->tokval);
       const char *sd = strdata(s);
       lj_assertX(s->len > LUAR_OPHDR_LEN, "unexpected symbol length");
