@@ -2994,7 +2994,7 @@ static void parse_return(LexState *ls)
   BCIns ins;
   FuncState *fs = ls->fs;
   fs->flags |= PROTO_HAS_RETURN;
-  if (parse_isend(ls->tok) || ls->tok == ';') {  /* Bare return. */
+  if ((G(ls->L)->pars.mode ? parse_isend_luar : parse_isend)(ls->tok) || ls->tok == ';') {  /* Bare return. */
     ins = BCINS_AD(BC_RET0, 0, 1);
   } else {  /* Return with one or more values. */
     ExpDesc e;  /* Receives the _last_ expression in the list. */
